@@ -4,20 +4,83 @@ body, html {
     padding: 0;
     height: 100%;
     overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #000; /* Fallback background */
+    background: #000; /* Matches the picture's black background */
 }
 
-/* Background styling */
-.background-overlay {
+/* Full-page picture with the scanning-light effect (ported from the resume page) */
+.hero {
+    --accent-rgb: 85, 114, 232;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+}
+.hero .avatar {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background: url("singularity.jpg") center center / cover no-repeat;
-    filter: blur(0.01) brightness(0.8); /* Reduced blur for sharpness */
-    z-index: -1; /* Ensures background is behind everything */
+    /* Wide screens: show the whole picture; its black edges blend into the page */
+    object-fit: contain;
+    object-position: center;
+    z-index: 0;
+    opacity: 0.9;
+}
+/* Tall screens: fill the height and crop the sides */
+@media (max-aspect-ratio: 1/1) {
+    .hero .avatar {
+        object-fit: cover;
+        object-position: center 22%;
+    }
+}
+/* Faint diagonal hatching over the page */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 8px, transparent 8px 16px);
+    z-index: 1;
+    pointer-events: none;
+}
+/* Soft fade at the bottom edge */
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 12, 15, 0) 60%, rgba(11, 12, 15, 0.6) 100%);
+    z-index: 1;
+    pointer-events: none;
+}
+/* The light band that sweeps down the page */
+.hero .scanner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 22%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(var(--accent-rgb), 0.06) 35%,
+        rgba(var(--accent-rgb), 0.55) 78%,
+        rgba(255, 255, 255, 0.85) 99%,
+        rgba(255, 255, 255, 0) 100%);
+    box-shadow:
+        0 0 24px 4px rgba(var(--accent-rgb), 0.45),
+        0 6px 36px 8px rgba(var(--accent-rgb), 0.25);
+    mix-blend-mode: screen;
+    animation: heroScan 7.2s cubic-bezier(.6, .05, .4, .95) infinite;
+    will-change: transform, opacity;
+}
+@keyframes heroScan {
+    0%   { transform: translateY(-100%); opacity: 0; }
+    8%   { opacity: 1; }
+    50%  { transform: translateY(360%); opacity: 1; }
+    58%  { transform: translateY(360%); opacity: 0; }
+    62%  { transform: translateY(-100%); opacity: 0; }
+    100% { transform: translateY(-100%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero .scanner { animation: none; opacity: 0.35; transform: translateY(180%); }
 }
